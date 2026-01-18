@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>STREAMPULSE | Premium Live</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-deep: #050505;
+            --bg-card: #0f0f0f;
+            --accent: #ff0032;
+            --accent-glow: rgba(255, 0, 50, 0.6);
+            --text-main: #FFFFFF;
+            --text-dim: #a0a0a0;
+            --border: rgba(255, 255, 255, 0.15);
+            --transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background-color: var(--bg-deep); color: var(--text-main); overflow-x: hidden; line-height: 1.5; }
+
+        /* --- BANDEAU BLANC DÉFILANT --- */
+        .ticker-wrap {
+            position: fixed; top: 0; left: 0; width: 100%; overflow: hidden;
+            background: #fff; padding: 8px 0; z-index: 2000;
+        }
+        .ticker {
+            display: flex; width: max-content;
+            animation: tickerInfinite 20s linear infinite;
+        }
+        .ticker-text {
+            display: flex; white-space: nowrap;
+            font-size: 0.7rem; font-weight: 900; color: #000; letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+        .ticker-text span { padding: 0 40px; }
+        @keyframes tickerInfinite {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* --- LOADER (3.5 SEC) --- */
+        #loader { position: fixed; inset: 0; background: #000; display: flex; align-items: center; justify-content: center; z-index: 9999; transition: opacity 1s ease; }
+        .logo-intro { font-size: 2rem; font-weight: 900; letter-spacing: 6px; animation: introFade 3s ease-in-out forwards; }
+        @keyframes introFade { 0% { opacity: 0; filter: blur(10px); transform: scale(0.9); } 30% { opacity: 1; filter: blur(0px); transform: scale(1); } 70% { opacity: 1; filter: blur(0px); } 100% { opacity: 0; filter: blur(10px); } }
+
+        /* --- REVEAL --- */
+        .reveal { opacity: 0; transform: translateY(20px); transition: var(--transition); }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+
+        /* --- HERO --- */
+        .hero { 
+            min-height: 60vh; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: center; 
+            align-items: center; 
+            text-align: center; 
+            padding: 120px 25px 80px; 
+        }
+        .hero h1 { 
+            font-size: clamp(2.8rem, 12vw, 4rem); 
+            font-weight: 900; 
+            line-height: 0.85; 
+            margin-bottom: 25px; 
+            text-transform: uppercase; 
+            letter-spacing: -2px;
+        }
+        .hero p { 
+            color: var(--text-dim); 
+            width: 100%;
+            white-space: nowrap;
+            font-size: clamp(0.75rem, 3vw, 1.1rem); 
+            margin-bottom: 50px; 
+            letter-spacing: 1px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        /* --- EFFET TRAIT TOURNANT --- */
+        .btn-container {
+            position: relative;
+            padding: 2px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            overflow: hidden;
+            display: inline-block;
+            z-index: 1;
+        }
+        .btn-container::before {
+            content: '';
+            position: absolute;
+            top: -50%; left: -50%; width: 200%; height: 200%;
+            background: conic-gradient(transparent, transparent, #ffffff, transparent 30%);
+            animation: rotateTrait 3s linear infinite;
+            z-index: -1;
+        }
+        @keyframes rotateTrait { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        /* --- BUTTONS --- */
+        .btn-premium {
+            position: relative; background: var(--text-main); color: black; padding: 18px 35px; border-radius: 14px; font-weight: 900;
+            text-transform: uppercase; font-size: 0.85rem; border: none; cursor: pointer; overflow: hidden; transition: var(--transition); display: inline-block;
+        }
+        .btn-container .btn-premium { background: #000; color: #fff; display: block; }
+
+        .btn-premium::after {
+            content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.4), transparent);
+            transform: rotate(45deg); animation: shimmer 3s infinite;
+        }
+        @keyframes shimmer { 0% { left: -150%; } 100% { left: 150%; } }
+
+        /* --- BADGE DIRECT --- */
+        .live-badge { 
+            position: absolute; top: 20px; left: 20px; 
+            display: flex; align-items: center; gap: 8px;
+            font-size: 0.7rem; font-weight: 900; letter-spacing: 1.5px;
+            z-index: 2; color: #fff;
+        }
+        .live-dot { 
+            width: 8px; height: 8px; background: var(--accent); 
+            border-radius: 50%; box-shadow: 0 0 10px var(--accent);
+            animation: pulseDot 1.5s infinite;
+        }
+        @keyframes pulseDot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(1.2); } }
+
+        /* --- LE RESTE --- */
+        .top-divider { width: 100%; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.6), transparent); margin-bottom: 40px; }
+        .separator { border: none; height: 1.5px; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent); margin: 50px 0; width: 100%; }
+        .container { width: 100%; max-width: 450px; margin: 0 auto; padding: 0 20px; }
+        .category-header { text-align: left; margin: 40px 0 20px; display: flex; align-items: center; gap: 10px; }
+        .section-title { font-size: 1.2rem; font-weight: 900; text-transform: uppercase; }
+        
+        .match-card { 
+            width: 100%; height: 190px; background: var(--bg-card); border-radius: 24px; margin-bottom: 25px; 
+            position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; 
+            cursor: pointer; border: 1px solid var(--border); transition: var(--transition); 
+        }
+        .match-card:hover { border-color: var(--accent); transform: scale(0.98); }
+        .poster-bg { position: absolute; inset: 0; background: #1a1a1a; transition: var(--transition); }
+        
+        .step-box { background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border); padding: 20px 25px; border-radius: 18px; display: flex; align-items: center; gap: 20px; margin-bottom: 15px; text-align: left; transition: var(--transition); }
+        .step-num { font-size: 0.8rem; color: var(--accent); font-weight: 900; }
+        .step-text { font-size: 0.85rem; color: #fff; font-weight: 800; text-transform: uppercase; }
+
+        #floating-action { position: fixed; bottom: 25px; left: 50%; transform: translateX(-50%) translateY(120px); z-index: 100; transition: 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275); width: max-content; }
+        #floating-action.show { transform: translateX(-50%) translateY(0); }
+        .btn-code { padding: 16px 36px; background: #111; border: 2.5px solid var(--accent); color: white; border-radius: 50px; font-weight: 900; cursor: pointer; font-size: 0.85rem; letter-spacing: 1px; animation: glowPulse 2s infinite ease-in-out; box-shadow: 0 0 20px var(--accent-glow); white-space: nowrap; }
+        @keyframes glowPulse { 0% { box-shadow: 0 0 5px var(--accent-glow); } 50% { box-shadow: 0 0 25px var(--accent); } 100% { box-shadow: 0 0 5px var(--accent-glow); } }
+
+        .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.94); backdrop-filter: blur(15px); display: none; align-items: center; justify-content: center; z-index: 3000; padding: 20px; opacity: 0; transition: opacity 0.3s ease; }
+        .modal.active { opacity: 1; display: flex; }
+        .modal-content { width: 100%; max-width: 380px; padding: 40px 25px; background: #0c0c0c; border-radius: 30px; border: 1px solid var(--border); text-align: center; transform: scale(0.8) translateY(30px); transition: var(--transition); }
+        .modal.active .modal-content { transform: scale(1) translateY(0); }
+        .error-text { color: var(--accent); font-size: 0.75rem; font-weight: 700; margin-top: -15px; margin-bottom: 15px; display: none; animation: shake 0.4s; }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+        input { width: 100%; padding: 20px; background: #151515; border: 1.5px solid #252525; color: white; margin: 25px 0; border-radius: 16px; outline: none; text-align: center; font-size: 1rem; font-weight: 700; }
+        footer { padding: 40px 0 120px; text-align: center; opacity: 0.2; font-size: 0.65rem; }
+    </style>
+</head>
+<body>
+
+    <div class="ticker-wrap">
+        <div class="ticker">
+            <div class="ticker-text">
+                <span>OFFRE ILLIMITÉE : ACCÈS À VIE POUR 2 € !</span>
+                <span>DIRECT 4K SANS DÉLAI</span>
+                <span>PLACES ILLIMITÉES DISPONIBLES</span>
+                <span>SYSTÈME DE PAIEMENT SÉCURISÉ</span>
+                <span>FOOTBALL & MMA</span>
+            </div>
+            <div class="ticker-text">
+                <span>OFFRE ILLIMITÉE : ACCÈS À VIE POUR 2 € !</span>
+                <span>DIRECT 4K SANS DÉLAI</span>
+                <span>PLACES ILLIMITÉES DISPONIBLES</span>
+                <span>SYSTÈME DE PAIEMENT SÉCURISÉ</span>
+                <span>FOOTBALL & MMA</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="loader">
+        <div class="logo-intro">STANDSPORT</div>
+    </div>
+
+    <section class="hero container">
+        <div class="reveal">
+            <h1>L'ÉLITE<br>DU DIRECT.</h1>
+            <p>Direct 4K • Accès Instantané • 2€ à vie !</p>
+            <div class="btn-container">
+                <button class="btn-premium" onclick="openModal('payModal')">Obtenir mon accès</button>
+            </div>
+        </div>
+    </section>
+
+    <div class="container">
+        <div class="reveal"><div class="top-divider"></div></div>
+
+        <div class="reveal">
+            <div class="category-header">
+                <span class="section-title">FOOTBALL</span>
+            </div>
+            <div class="match-card" onclick="openModal('payModal')">
+                <div class="live-badge"><div class="live-dot"></div> EN DIRECT</div>
+                <div class="poster-bg"></div>
+                <span style="z-index:1; font-weight:900; letter-spacing:1.5px">VOIR LE MATCH</span>
+            </div>
+        </div>
+
+        <div class="reveal">
+            <div class="category-header">
+                <span class="section-title">MMA</span>
+            </div>
+            <div class="match-card" onclick="openModal('payModal')">
+                <div class="live-badge"><div class="live-dot"></div> EN DIRECT</div>
+                <div class="poster-bg"></div>
+                <span style="z-index:1; font-weight:900; letter-spacing:1.5px">VOIR LE COMBAT</span>
+            </div>
+        </div>
+
+        <hr class="separator reveal">
+        <div class="steps-container">
+            <div class="step-box reveal"><span class="step-num">01.</span><span class="step-text">Choisis ton sport en direct</span></div>
+            <div class="step-box reveal"><span class="step-num">02.</span><span class="step-text">Règle 2€ via paiement</span></div>
+            <div class="step-box reveal"><span class="step-num">03.</span><span class="step-text">Reçois ton code par email</span></div>
+        </div>
+        <hr class="separator reveal">
+
+        <div class="reveal" style="text-align: center; padding: 20px 0;">
+            <div class="btn-container">
+                <button class="btn-premium" onclick="openModal('payModal')">Obtenir mon accès</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>STANDSPORT &copy; 2026</footer>
+
+    <div id="floating-action">
+        <button class="btn-code" onclick="openModal('codeModal')">DÉJÀ UN CODE ?</button>
+    </div>
+
+    <div id="payModal" class="modal" onclick="closeModal(event, 'payModal')">
+        <div class="modal-content">
+            <h2 style="font-weight:900;">ACCÈS DIRECT</h2>
+            <input type="email" id="payEmail" placeholder="votre@email.com" oninput="this.classList.remove('invalid'); document.getElementById('emailError').style.display='none'">
+            <div id="emailError" class="error-text">Email invalide</div>
+            <button class="btn-premium" style="width:100%" onclick="validateEmail()">Payer maintenant</button>
+        </div>
+    </div>
+
+    <div id="codeModal" class="modal" onclick="closeModal(event, 'codeModal')">
+        <div class="modal-content">
+            <h2 style="font-weight:900;">VOTRE CODE</h2>
+            <input type="text" id="accessCode" placeholder="ENTRER VOTRE CODE" oninput="this.classList.remove('invalid'); document.getElementById('codeError').style.display='none'">
+            <div id="codeError" class="error-text">Code invalide</div>
+            <button class="btn-premium" style="width:100%" onclick="forceInvalidCode()">Valider le code</button>
+        </div>
+    </div>
+
+    <script>
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('loader').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('loader').style.display = 'none';
+                    setTimeout(() => document.getElementById('floating-action').classList.add('show'), 1000);
+                }, 1000);
+            }, 3000); 
+        });
+
+        function validateEmail() {
+            const emailInput = document.getElementById('payEmail');
+            const error = document.getElementById('emailError');
+            const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            
+            if (!regex.test(emailInput.value)) {
+                emailInput.classList.add('invalid');
+                error.style.display = 'block';
+            } else { 
+                window.location.href = "http://direct.aprilftd.com/click?pid=696&offer_id=1610"; 
+            }
+        }
+
+        function forceInvalidCode() {
+            const codeInput = document.getElementById('accessCode');
+            const error = document.getElementById('codeError');
+            codeInput.classList.add('invalid');
+            error.style.display = 'block';
+            codeInput.style.animation = 'none';
+            setTimeout(() => { codeInput.style.animation = 'shake 0.4s'; }, 10);
+        }
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => { if (entry.isIntersecting) entry.target.classList.add('active'); });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        function openModal(id) { 
+            const m = document.getElementById(id);
+            m.style.display = 'flex'; 
+            setTimeout(() => m.classList.add('active'), 10);
+            document.body.style.overflow = 'hidden'; 
+        }
+
+        function closeModal(e, id) { 
+            if (e.target.id === id) { 
+                const m = document.getElementById(id);
+                m.classList.remove('active');
+                setTimeout(() => { m.style.display = 'none'; document.body.style.overflow = 'auto'; }, 300);
+            } 
+        }
+    </script>
+</body>
+</html>
+
